@@ -119,3 +119,42 @@ docker build -f deploy/Dockerfile -t rdc . && docker run -p 8080:8080 rdc
 - One seasonal cycle before the test window, a 1-week horizon, and only the top 100 products.
 - Cost rates are illustrative. The p10–p90 interval under-covers (72.8% vs 80%); a conformal correction is the next step.
 - Elasticities are observational. A price test would be needed for causal claims.
+
+## Data source and retrieval
+The data is real but historical, not live: UCI Online Retail II order lines
+from Dec 2009 to Dec 2011 (see Data above). `scripts/get_data.sh` downloads
+the mirror file once with `curl -fsSL` and skips the download if
+`data/onlineretail2.rda` already exists, so a stale or partial local file is
+reused until it is deleted by hand. There is no checksum verification of the
+download; the UCI `.xlsx` can be passed with `--data` instead. Nothing in the
+pipeline fetches fresh sales data at run time, and the served artifact
+(`artifacts/serving.json`) is a fixed snapshot of the backtest.
+
+## Error handling
+- Cleaning (`src/rdc/data.py`) drops cancelled invoices, non-positive
+  quantities and prices, non-product codes and exact duplicates, and returns a
+  log counting every removal category, so nothing is dropped silently.
+- Zero-sales weeks are filled with zero units and a missing list price falls
+  back to the median price, rather than dropping the product-week.
+- Crossed forecast quantiles are fixed by sorting, and the API returns 404
+  with the tool error message for an unknown product instead of a forecast.
+- The agent verifier rejects any number that does not match a tool result
+  (allowing percent and confidence-level forms), allows one retry with the
+  unsupported numbers listed, then abstains. Unknown tools and bad tool
+  arguments are returned as error results the model can react to, and the
+  tool-calling loop is capped at 5 steps before abstaining.
+- MLflow tracking in `src/rdc/run.py` is optional: a tracking failure is
+  caught and reported, and the pipeline still writes its artifacts.
+
+## Error analysis and limitations
+- In the recorded agent evaluation the verifier caught no wrong numbers and
+  cost accuracy through false refusals (8 with the verifier against 6 without),
+  including correct answers that explained elasticity with a 1% price rise.
+  All 6 product-name questions failed in both modes; both failure classes are
+  detailed in the LLM agent section above.
+- Forecast intervals under-cover (72.8% against an 80% target) and the model
+  under-forecasts the Q4 ramp, so order quantities inherit that bias; see
+  Limitations above for the modelling limits.
+- The download mirror is trusted without a checksum, and the skip-if-present
+  behaviour means data provenance depends on whatever file is already in
+  `data/`.
