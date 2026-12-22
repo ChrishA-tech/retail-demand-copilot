@@ -4,7 +4,7 @@ Demand forecasting, price elasticity and order decisions for the top 100 product
 served as tools to an LLM planning agent that may only quote numbers the tools returned.
 
 **What it shows**
-- **Decision over accuracy.** LightGBM's median forecast is not clearly better than a 4-week moving average (WAPE 47.1% vs 49.5%; difference -2.41 pp, 95% CI -5.89 to 1.55). Ordering at the cost-optimal **0.875 quantile** is clearly better: **£2,499 per week cheaper** than ordering the moving average (95% CI £1,922–£3,166) and **£417 per week cheaper** than a moving average with a tuned safety stock (95% CI £136–£695).
+- **Decision over accuracy.** LightGBM's median forecast is not clearly better than a 4-week moving average (WAPE 47.1% vs 49.5%; difference -2.41 pp, 95% CI -5.89 to 1.55). Ordering at the cost-optimal **0.875 quantile** is clearly better: **£2,499 per week cheaper** than ordering the moving average (95% CI £1,922-£3,166) and **£417 per week cheaper** than a moving average with a tuned safety stock (95% CI £136-£695).
 - **Measurement bias in elasticity.** This retailer gives bulk discounts, so the average price paid falls when big orders arrive. Measured that way, elasticity looks like -3.077; with the list price it is **-1.362** (95% CI -1.752 to -0.971).
 - **A guarded agent, measured.** Five tools behind FastAPI and a verifier that rejects any number not found in a tool result. On 40 questions, qwen2.5:7b
   answered **75%** of the answerable ones, refused **8 / 8** unanswerable ones and **never gave a wrong number**; the verifier ablation showed it caught nothing
@@ -13,7 +13,7 @@ served as tools to an LLM planning agent that may only quote numbers the tools r
 ![Backtest](reports/01_backtest.png)
 
 ## Data
-UCI Online Retail II (Chen, 2012, CC BY 4.0): 1,067,371 order lines, Dec 2009–Dec 2011. `scripts/get_data.sh` downloads the
+UCI Online Retail II (Chen, 2012, CC BY 4.0): 1,067,371 order lines, Dec 2009-Dec 2011. `scripts/get_data.sh` downloads the
 same rows from the [allanvc/onlineretail2](https://github.com/allanvc/onlineretail2) mirror; the UCI `.xlsx` also works (`--data`).
 
 | Removed | Rows |
@@ -43,7 +43,7 @@ Products must sell in at least half the weeks, so a single 80,995-unit bulk orde
 | Seasonal naive (52 weeks) | 72.0% | 1.402 | 17.6% |
 
 - WAPE difference LightGBM − moving average: -2.41 pp, 95% CI -5.89 to 1.55 (product block bootstrap). **Not significant.**
-- p10–p90 interval covered **72.8%** of actuals against an 80% target: the intervals are too narrow, and LightGBM under-forecasts the Q4 ramp (bias -20.0%).
+- p10-p90 interval covered **72.8%** of actuals against an 80% target: the intervals are too narrow, and LightGBM under-forecasts the Q4 ramp (bias -20.0%).
 
 ## Order decisions (newsvendor)
 Cost per product-week = 35% of list price per unit short (lost margin) + 5% per unit left over (holding, markdown).
@@ -117,7 +117,7 @@ docker build -f deploy/Dockerfile -t rdc . && docker run -p 8080:8080 rdc
 
 ## Limitations
 - One seasonal cycle before the test window, a 1-week horizon, and only the top 100 products.
-- Cost rates are illustrative. The p10–p90 interval under-covers (72.8% vs 80%); a conformal correction is the next step.
+- Cost rates are illustrative. The p10-p90 interval under-covers (72.8% vs 80%); a conformal correction is the next step.
 - Elasticities are observational. A price test would be needed for causal claims.
 
 ## Data source and retrieval
